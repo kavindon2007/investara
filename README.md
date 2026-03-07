@@ -15,36 +15,30 @@ SheStays is a platform built to help track and prevent female students from drop
 - **Frontend:** Vanilla HTML/JS/CSS
 - **Mobile:** Flutter
 
-## How to run it locally
+## Project Status: 🔒 Final & Locked
+This version of SheStays has been polished and **locked** with its premium dark-mode interface. The UI is robustly embedded to ensure it renders perfectly across any device and environment without further modifications needed.
 
-You'll need Python 3.10+ and the Flutter SDK installed.
+## Quick Start (Out of the Box)
+This repository is pre-configured and ready to run immediately.
 
 ### 1. Start the Backend
-First, set up your Python environment and start the API:
 ```bash
 cd backend
-python3 -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
-
-# Start the server
-python -m uvicorn main:app --reload --host 0.0.0.0 --port 8005
+source venv/bin/activate  # or activate your venv
+python3 -m uvicorn main:app --reload --host 0.0.0.0 --port 8005
 ```
-*(The backend runs on `http://localhost:8005`. Note: If you don't connect a MongoDB instance, it will fall back to using mock data in memory so the app doesn't crash.)*
+*(Runs on `http://localhost:8005`. Pre-configured with database credentials for instant access.)*
 
 ### 2. Start the Frontend
-In a new terminal window, serve the web app:
 ```bash
 cd frontend
 python3 -m http.server 3000
 ```
-*(You can now access the web app at `http://localhost:3000`)*
+*(Access the locked premium dashboard at `http://localhost:3000`)*
 
-### 3. Run the Mobile App
-If you want to run the Flutter app:
+### 3. Mobile App (Optional)
 ```bash
 cd mobile
-flutter pub get
 flutter run
 ```
 
