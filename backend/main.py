@@ -208,7 +208,7 @@ def dashboard_stats(current_user: dict = Depends(get_current_user)):
         return {
             "total_students": 7,
             "risk_distribution": {"High": 3, "Low": 3, "Medium": 1},
-            "district_distribution": {"Colombo": 3, "Kandy": 2, "Galle": 1, "Jaffna": 1}
+            "district_distribution": {"Chennai": 3, "Madurai": 2, "Coimbatore": 1, "Salem": 1}
         }
     
     return {
@@ -334,6 +334,61 @@ def delete_institution(inst_id: str, current_user: dict = Depends(get_current_us
         }
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Database error: {str(e)}")
+
+
+@app.get("/api/institutions/{inst_id}")
+def get_institution(inst_id: str, current_user: dict = Depends(get_current_user)):
+    try:
+        inst = institutions_collection.find_one({"institution_id": inst_id}, {"_id": 0})
+        if not inst:
+            raise HTTPException(status_code=404, detail="Institution not found")
+            
+        # Structure the response as requested
+        return {
+            "success": True,
+            "data": {
+                "basic_info": {k: v for k, v in inst.items() if k not in ["infrastructure", "context"]},
+                "infrastructure": inst.get("infrastructure", {}),
+                "context": inst.get("context", {})
+            }
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Database error: {str(e)}")
+
+@app.patch("/api/institutions/{institution_id}/infrastructure")
+def update_institution_infrastructure(institution_id: str, data: dict = Body(...), current_user: dict = Depends(get_current_user)):
+    try:
+        result = institutions_collection.update_one(
+            {"institution_id": institution_id},
+            {"$set": {"infrastructure": data}}
+        )
+        if result.matched_count == 0:
+            raise HTTPException(status_code=404, detail="Institution not found")
+            
+        return {
+            "success": True,
+            "message": "Infrastructure data updated"
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Database error: {str(e)}")
+
+@app.patch("/api/institutions/{institution_id}/context")
+def update_institution_context(institution_id: str, data: dict = Body(...), current_user: dict = Depends(get_current_user)):
+    try:
+        result = institutions_collection.update_one(
+            {"institution_id": institution_id},
+            {"$set": {"context": data}}
+        )
+        if result.matched_count == 0:
+            raise HTTPException(status_code=404, detail="Institution not found")
+            
+        return {
+            "success": True,
+            "message": "Context data updated"
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Database error: {str(e)}")
+
 
 @app.post("/api/classrooms")
 def create_classroom(data: dict = Body(...), current_user: dict = Depends(get_current_user)):

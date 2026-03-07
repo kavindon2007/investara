@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SheStays – Project Architecture Flowchart</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0f1117;
+            --card-bg: #1a1d2e;
+            --card-border: #2a2d3e;
+            --primary: #4A90E2;
+            --accent: #7c3aed;
+            --green: #10b981;
+            --orange: #f59e0b;
+            --red: #ef4444;
+            --pink: #ec4899;
+            --cyan: #06b6d4;
+            --text: #e2e8f0;
+            --text-muted: #94a3b8;
+            --line: #334155;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .header {
+            text-align: center;
+            padding: 40px 20px 20px;
+            background: linear-gradient(135deg, rgba(74, 144, 226, 0.12), rgba(124, 58, 237, 0.12));
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        .header h1 {
+            font-size: 36px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #4A90E2, #7c3aed, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: var(--text-muted);
+            font-size: 16px;
+            font-weight: 400;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            padding: 16px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .legend-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 4px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px 20px 60px;
+        }
+
+        /* Section titles */
+        .section-title {
+            font-size: 22px;
+            font-weight: 700;
+            margin: 40px 0 20px;
+            padding-left: 16px;
+            border-left: 4px solid var(--primary);
+            color: var(--text);
+        }
+
+        .section-title:first-of-type {
+            margin-top: 10px;
+        }
+
+        /* Flow rows */
+        .flow-row {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 24px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            position: relative;
+        }
+
+        .flow-row.center {
+            justify-content: center;
+        }
+
+        /* Arrow connector */
+        .arrow-down {
+            display: flex;
+            justify-content: center;
+            margin: 8px 0;
+        }
+
+        .arrow-down svg {
+            width: 32px;
+            height: 32px;
+        }
+
+        .arrow-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-align: center;
+            margin: 2px 0;
+            font-weight: 500;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 20px;
+            min-width: 220px;
+            max-width: 320px;
+            flex: 1;
+            position: relative;
+            transition: all 0.3s ease;
+            cursor: default;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+            border-color: var(--primary);
+        }
+
+        .card.wide {
+            max-width: 500px;
+            min-width: 300px;
+        }
+
+        .card.full {
+            max-width: 100%;
+            min-width: 300px;
+            flex: 2;
+        }
+
+        .card-icon {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .card-file {
+            font-size: 12px;
+            font-family: 'Courier New', monospace;
+            color: var(--cyan);
+            margin-bottom: 10px;
+            background: rgba(6, 182, 212, 0.08);
+            padding: 3px 8px;
+            border-radius: 4px;
+            display: inline-block;
+        }
+
+        .card-desc {
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .card-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .card-list li {
+            font-size: 12px;
+            color: var(--text-muted);
+            padding: 4px 0 4px 16px;
+            position: relative;
+            line-height: 1.5;
+        }
+
+        .card-list li::before {
+            content: '▸';
+            position: absolute;
+            left: 0;
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        /* Color accents */
+        .card.blue {
+            border-left: 4px solid var(--primary);
+        }
+
+        .card.purple {
+            border-left: 4px solid var(--accent);
+        }
+
+        .card.green {
+            border-left: 4px solid var(--green);
+        }
+
+        .card.orange {
+            border-left: 4px solid var(--orange);
+        }
+
+        .card.red {
+            border-left: 4px solid var(--red);
+        }
+
+        .card.pink {
+            border-left: 4px solid var(--pink);
+        }
+
+        .card.cyan {
+            border-left: 4px solid var(--cyan);
+        }
+
+        /* Tags */
+        .tag {
+            display: inline-block;
+            font-size: 10px;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 4px;
+            margin-right: 4px;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .tag.get {
+            background: rgba(16, 185, 129, 0.15);
+            color: #10b981;
+        }
+
+        .tag.post {
+            background: rgba(74, 144, 226, 0.15);
+            color: #4A90E2;
+        }
+
+        .tag.patch {
+            background: rgba(245, 158, 11, 0.15);
+            color: #f59e0b;
+        }
+
+        .tag.delete {
+            background: rgba(239, 68, 68, 0.15);
+            color: #ef4444;
+        }
+
+        .tag.db {
+            background: rgba(124, 58, 237, 0.15);
+            color: #7c3aed;
+        }
+
+        .tag.ai {
+            background: rgba(236, 72, 153, 0.15);
+            color: #ec4899;
+        }
+
+        .tag.auth {
+            background: rgba(6, 182, 212, 0.15);
+            color: #06b6d4;
+        }
+
+        /* API Routes Table */
+        .api-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            margin-top: 12px;
+        }
+
+        .api-table th {
+            text-align: left;
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 6px 0;
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        .api-table td {
+            padding: 6px 0;
+            border-bottom: 1px solid rgba(42, 45, 62, 0.5);
+            vertical-align: top;
+        }
+
+        .api-table td:first-child {
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            color: var(--cyan);
+            white-space: nowrap;
+            padding-right: 12px;
+        }
+
+        /* Horizontal connector */
+        .h-connector {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--line);
+            font-size: 24px;
+            padding: 0 4px;
+            align-self: center;
+        }
+
+        /* DB Schema block */
+        .schema-block {
+            background: rgba(124, 58, 237, 0.06);
+            border: 1px solid rgba(124, 58, 237, 0.2);
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-top: 10px;
+        }
+
+        .schema-block h4 {
+            font-size: 13px;
+            color: var(--accent);
+            margin-bottom: 8px;
+        }
+
+        .schema-field {
+            font-size: 12px;
+            font-family: 'Courier New', monospace;
+            color: var(--text-muted);
+            padding: 2px 0;
+        }
+
+        .schema-field .type {
+            color: var(--orange);
+            font-size: 11px;
+        }
+
+        /* Responsive */
+        @media (max-width: 800px) {
+            .flow-row {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .card {
+                max-width: 100%;
+            }
+
+            .h-connector {
+                transform: rotate(90deg);
+            }
+        }
+
+        .divider {
+            width: 100%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--card-border), transparent);
+            margin: 30px 0;
+        }
+
+        .note-box {
+            background: rgba(245, 158, 11, 0.08);
+            border: 1px solid rgba(245, 158, 11, 0.2);
+            border-radius: 8px;
+            padding: 14px 18px;
+            font-size: 13px;
+            color: var(--orange);
+            margin: 16px 0;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header">
+        <h1>SheStays – Project Architecture</h1>
+        <p>Complete system flowchart · Empowering Secondary Education</p>
+    </div>
+
+    <div class="legend">
+        <div class="legend-item">
+            <div class="legend-dot" style="background:var(--primary);"></div> Frontend
+        </div>
+        <div class="legend-item">
+            <div class="legend-dot" style="background:var(--green);"></div> Backend API
+        </div>
+        <div class="legend-item">
+            <div class="legend-dot" style="background:var(--accent);"></div> Database
+        </div>
+        <div class="legend-item">
+            <div class="legend-dot" style="background:var(--pink);"></div> AI / ML
+        </div>
+        <div class="legend-item">
+            <div class="legend-dot" style="background:var(--orange);"></div> External Services
+        </div>
+        <div class="legend-item">
+            <div class="legend-dot" style="background:var(--cyan);"></div> Auth / Security
+        </div>
+    </div>
+
+    <div class="container">
+
+        <!-- ====== SECTION 1: HIGH LEVEL ARCHITECTURE ====== -->
+        <div class="section-title">1. High-Level System Architecture</div>
+
+        <div class="flow-row">
+            <div class="card blue">
+                <div class="card-icon">🌐</div>
+                <div class="card-title">Frontend (Browser)</div>
+                <div class="card-file">frontend/ · Port 3000</div>
+                <div class="card-desc">Static HTML/CSS/JS served via Python HTTP server. User interface for all
+                    interactions.</div>
+                <ul class="card-list">
+                    <li>login.html — Auth UI</li>
+                    <li>index.html — Main Dashboard</li>
+                    <li>action.html — Add Intervention</li>
+                    <li>interventions.html — View Interventions</li>
+                    <li>style.css — Styling</li>
+                    <li>lang.js — i18n (English/Tamil)</li>
+                    <li>districts.js — State/District data</li>
+                </ul>
+            </div>
+
+            <div class="h-connector">⟷</div>
+
+            <div class="card green">
+                <div class="card-icon">⚙️</div>
+                <div class="card-title">Backend API (FastAPI)</div>
+                <div class="card-file">backend/main.py · Port 8005</div>
+                <div class="card-desc">RESTful API with JWT auth, CORS enabled, uvicorn hot-reload server.</div>
+                <ul class="card-list">
+                    <li>main.py — All API routes</li>
+                    <li>auth.py — JWT + bcrypt + rate limiting</li>
+                    <li>database.py — MongoDB connection + fallback</li>
+                    <li>ai_service.py — Qwen LLM integration</li>
+                    <li>alerts.py — Alert management</li>
+                </ul>
+            </div>
+
+            <div class="h-connector">⟷</div>
+
+            <div class="card purple">
+                <div class="card-icon">🗄️</div>
+                <div class="card-title">MongoDB Atlas</div>
+                <div class="card-file">Cloud Database · shestays_db</div>
+                <div class="card-desc">Cloud-hosted MongoDB with TLS. Falls back to in-memory mock if connection fails.
+                </div>
+                <ul class="card-list">
+                    <li>users — Credentials & profiles</li>
+                    <li>institutions — Schools + infrastructure + context</li>
+                    <li>classrooms — Class assignments</li>
+                    <li>students — Student profiles (35+ fields)</li>
+                    <li>interventions — Tracked actions</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- ====== SECTION 2: AUTH FLOW ====== -->
+        <div class="section-title">2. Authentication Flow</div>
+
+        <div class="flow-row">
+            <div class="card cyan">
+                <div class="card-icon">👤</div>
+                <div class="card-title">User Opens App</div>
+                <div class="card-desc">Browser loads <code>login.html</code>. User enters username, password, and phone
+                    number (triple-match verification).</div>
+            </div>
+
+            <div class="h-connector">→</div>
+
+            <div class="card cyan">
+                <div class="card-icon">🔐</div>
+                <div class="card-title">Triple-Match Auth</div>
+                <div class="card-file">auth.py</div>
+                <div class="card-desc">Backend verifies ALL THREE:</div>
+                <ul class="card-list">
+                    <li>Username exists in DB</li>
+                    <li>Password matches bcrypt hash</li>
+                    <li>Phone number matches stored (+91 prefix)</li>
+                    <li>Rate limiting: 5 failed → 15min lockout</li>
+                </ul>
+            </div>
+
+            <div class="h-connector">→</div>
+
+            <div class="card cyan">
+                <div class="card-icon">🎫</div>
+                <div class="card-title">JWT Token Issued</div>
+                <div class="card-desc">On success: JWT token (HS256, 24hr expiry) stored in <code>localStorage</code>.
+                    All subsequent API calls include <code>Bearer</code> token.</div>
+                <ul class="card-list">
+                    <li>Payload: { sub: username, role: profile_type }</li>
+                    <li>Roles: Teacher, Principal, Admin, Social Worker</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- ====== SECTION 3: MAIN DATA FLOW ====== -->
+        <div class="section-title">3. Core Data Flow (CRUD Operations)</div>
+
+        <div class="flow-row">
+            <div class="card blue wide">
+                <div class="card-icon">🏫</div>
+                <div class="card-title">Institution Management</div>
+                <div class="card-desc">Create, view, edit, delete schools. Each institution has 4 tabs when expanded:
+                </div>
+                <table class="api-table">
+                    <tr>
+                        <th>Route</th>
+                        <th>Action</th>
+                    </tr>
+                    <tr>
+                        <td><span class="tag post">POST</span> /api/institutions</td>
+                        <td>Create school</td>
+                    </tr>
+                    <tr>
+                        <td><span class="tag get">GET</span> /api/institutions</td>
+                        <td>List all schools</td>
+                    </tr>
+                    <tr>
+                        <td><span class="tag get">GET</span> /api/institutions/{id}</td>
+                        <td>Get single school</td>
+                    </tr>
+                    <tr>
+                        <td><span class="tag patch">PATCH</span> /api/institutions/{id}</td>
+                        <td>Update basic info</td>
+                    </tr>
+                    <tr>
+                        <td><span class="tag patch">PATCH</span> …/{id}/infrastructure</td>
+                        <td>Update 16 infra fields</td>
+                    </tr>
+                    <tr>
+                        <td><span class="tag patch">PATCH</span> …/{id}/context</td>
+                        <td>Update 18 context fields</td>
+                    </tr>
+                    <tr>
+                        <td><span class="tag delete">DEL</span> /api/institutions/{id}</td>
+                        <td>Delete school</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <div class="arrow-down">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#4A90E2" stroke-width="2">
+                <path d="M12 5v14M5 12l7 7 7-7" />
+            </svg>
+        </div>
+        <div class="arrow-label">Institution contains Classrooms</div>
+
+        <div class="flow-row">
+            <div class="card blue wide">
+                <div class="card-icon">🏛️</div>
+                <div class="card-title">Classroom Management</div>
+                <div class="card-desc">Each institution has classrooms. Each classroom has grade, section, teacher, and
+                    students.</div>
+                <table class="api-table">
+                    <tr>
+                        <th>Route</th>
+                        <th>Action</th>
+                    </tr>
+                    <tr>
+                        <td><span class="tag post">POST</span> /api/classrooms</td>
+                        <td>Create classroom</td>
+                    </tr>
+                    <tr>
+                        <td><span class="tag get">GET</span> /api/classrooms?inst_id=</td>
+                        <td>List by institution</td>
+                    </tr>
+                    <tr>
+                        <td><span class="tag patch">PATCH</span> /api/classrooms/{id}</td>
+                        <td>Update classroom</td>
+                    </tr>
+                    <tr>
+                        <td><span class="tag delete">DEL</span> /api/classrooms/{id}</td>
+                        <td>Delete classroom</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <div class="arrow-down">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#4A90E2" stroke-width="2">
+                <path d="M12 5v14M5 12l7 7 7-7" />
+            </svg>
+        </div>
+        <div class="arrow-label">Classroom contains Students</div>
+
+        <div class="flow-row">
+            <div class="card blue wide">
+                <div class="card-icon">🧑‍🎓</div>
+                <div class="card-title">Student Profile Management</div>
+                <div class="card-desc">Each student has 35+ fields collected via a 5-step form: Basic → Attendance →
+                    Academic → Family → Health & Safety.</div>
+                <table class="api-table">
+                    <tr>
+                        <th>Route</th>
+                        <th>Action</th>
+                    </tr>
+                    <tr>
+                        <td><span class="tag post">POST</span> /api/students</td>
+                        <td>Create student (35+ fields)</td>
+                    </tr>
+                    <tr>
+                        <td><span class="tag get">GET</span> /api/classrooms/{id}/students</td>
+                        <td>List students in class</td>
+                    </tr>
+                    <tr>
+                        <td><span class="tag patch">PATCH</span> /api/students/{id}</td>
+                        <td>Update student</td>
+                    </tr>
+                    <tr>
+                        <td><span class="tag delete">DEL</span> /api/students/{id}</td>
+                        <td>Delete student</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- ====== SECTION 4: INSTITUTION TABS ====== -->
+        <div class="section-title">4. Institution Expanded View – 4 Tabs</div>
+
+        <div class="flow-row">
+            <div class="card green">
+                <div class="card-icon">ℹ️</div>
+                <div class="card-title">Tab 1: Info</div>
+                <div class="card-desc">Basic institution details with inline editing.</div>
+                <ul class="card-list">
+                    <li>Institution Name</li>
+                    <li>State / District (dropdowns)</li>
+                    <li>Area / Region</li>
+                    <li>Pincode (6-digit validation)</li>
+                    <li>Supervisor Name</li>
+                </ul>
+            </div>
+
+            <div class="card green">
+                <div class="card-icon">🏛️</div>
+                <div class="card-title">Tab 2: Classroom</div>
+                <div class="card-desc">Classroom grid with create/edit/delete. Clicking opens classroom overlay with
+                    Class Info & Student Data sub-tabs.</div>
+            </div>
+
+            <div class="card green">
+                <div class="card-icon">🏗️</div>
+                <div class="card-title">Tab 3: Infrastructure</div>
+                <div class="card-desc">16 high-impact fields about school facilities.</div>
+                <ul class="card-list">
+                    <li>Girls' Toilet (CRITICAL)</li>
+                    <li>Drinking Water, Electricity</li>
+                    <li>Boundary Wall, Bus Stop Distance</li>
+                    <li>Mid-Day Meal (CRITICAL)</li>
+                    <li>Menstrual Hygiene Kits (CRITICAL)</li>
+                    <li>Computer Lab, Internet, Library</li>
+                    <li>Classroom Condition, Safety Incidents</li>
+                </ul>
+            </div>
+
+            <div class="card green">
+                <div class="card-icon">📋</div>
+                <div class="card-title">Tab 4: Context</div>
+                <div class="card-desc">18 essential context fields with auto-calculated fields.</div>
+                <ul class="card-list">
+                    <li>School Type, Urban/Rural</li>
+                    <li>Medium of Instruction (multi-select)</li>
+                    <li>Total/Female Teachers (ratio: AUTO)</li>
+                    <li>Child Marriage Prevalence (CRITICAL)</li>
+                    <li>Total/Female Students (male: AUTO)</li>
+                    <li>Dropout Rate, Free Textbooks/Uniform</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- ====== SECTION 5: AI & RISK ANALYSIS ====== -->
+        <div class="section-title">5. AI Risk Analysis Pipeline</div>
+
+        <div class="flow-row">
+            <div class="card blue">
+                <div class="card-icon">📊</div>
+                <div class="card-title">Load Student Data</div>
+                <div class="card-desc">User clicks "Load Student Data & AI Analysis" button in classroom view. Fetches
+                    all students.</div>
+            </div>
+
+            <div class="h-connector">→</div>
+
+            <div class="card pink">
+                <div class="card-icon">🤖</div>
+                <div class="card-title">Qwen 2.5 LLM (Ollama)</div>
+                <div class="card-file">ai_service.py</div>
+                <div class="card-desc">Sends student JSON to locally-hosted Qwen 2.5 (1.5B) via Ollama API. Prompt:
+                    "Identify students with Attendance &lt; 70% OR Marks &lt; 60%"</div>
+                <ul class="card-list">
+                    <li>Temperature: 0.3 (consistent output)</li>
+                    <li>Max tokens: 512</li>
+                    <li>Returns: { highRiskStudents: [...] }</li>
+                </ul>
+            </div>
+
+            <div class="h-connector">→</div>
+
+            <div class="card pink">
+                <div class="card-icon">📉</div>
+                <div class="card-title">Fallback: Rules Engine</div>
+                <div class="card-desc">If Ollama is unavailable, uses simple rules:</div>
+                <ul class="card-list">
+                    <li>Attendance &lt; 70% → High Risk</li>
+                    <li>Marks &lt; 60% → High Risk</li>
+                    <li>Failed Subjects &gt; 0 → Flagged</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="note-box">
+            ⚠️ <strong>ML Model (train_model.py)</strong> — A Random Forest classifier exists in <code>ml_model/</code>
+            but is currently <strong>commented out</strong> in main.py. It was designed to train on synthetic data from
+            <code>data_generator/generate_data.py</code> (200 fake students using Faker library).
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- ====== SECTION 6: INTERVENTION & ALERTS ====== -->
+        <div class="section-title">6. Intervention Tracking & Telegram Alerts</div>
+
+        <div class="flow-row">
+            <div class="card blue">
+                <div class="card-icon">➕</div>
+                <div class="card-title">Add Intervention</div>
+                <div class="card-file">action.html</div>
+                <div class="card-desc">User fills form: student name, risk level, district, and intervention details.
+                </div>
+            </div>
+
+            <div class="h-connector">→</div>
+
+            <div class="card green">
+                <div class="card-icon">💾</div>
+                <div class="card-title">Save & Evaluate</div>
+                <div class="card-desc"><span class="tag post">POST</span> /add_intervention — Stores in MongoDB. If risk
+                    = "High", triggers Telegram alert.</div>
+            </div>
+
+            <div class="h-connector">→</div>
+
+            <div class="card orange">
+                <div class="card-icon">📱</div>
+                <div class="card-title">Telegram Alert</div>
+                <div class="card-desc">Sends real-time alert to Telegram bot:</div>
+                <ul class="card-list">
+                    <li>🚨 SheStays Official Alert</li>
+                    <li>Student Name, Risk Level, District</li>
+                    <li>Ref ID: SS-HHMMSS</li>
+                    <li>Timestamp</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- ====== SECTION 7: DATA MODEL ====== -->
+        <div class="section-title">7. Database Schema (MongoDB Collections)</div>
+
+        <div class="flow-row">
+            <div class="card purple">
+                <div class="card-icon">👤</div>
+                <div class="card-title">users</div>
+                <div class="schema-block">
+                    <div class="schema-field">username <span class="type">string (unique)</span></div>
+                    <div class="schema-field">password_hash <span class="type">bcrypt string</span></div>
+                    <div class="schema-field">phone_number <span class="type">string (+91...)</span></div>
+                    <div class="schema-field">profile_type <span class="type">enum</span></div>
+                    <div class="schema-field">created_at, last_login <span class="type">datetime</span></div>
+                </div>
+            </div>
+
+            <div class="card purple">
+                <div class="card-icon">🏫</div>
+                <div class="card-title">institutions</div>
+                <div class="schema-block">
+                    <div class="schema-field">institution_id <span class="type">string</span></div>
+                    <div class="schema-field">institution_name <span class="type">string</span></div>
+                    <div class="schema-field">state, district, pincode <span class="type">string</span></div>
+                    <div class="schema-field">infrastructure <span class="type">object (16 fields)</span></div>
+                    <div class="schema-field">context <span class="type">object (18 fields)</span></div>
+                    <div class="schema-field">created_by <span class="type">string (JWT sub)</span></div>
+                </div>
+            </div>
+
+            <div class="card purple">
+                <div class="card-icon">🏛️</div>
+                <div class="card-title">classrooms</div>
+                <div class="schema-block">
+                    <div class="schema-field">classroom_id <span class="type">string</span></div>
+                    <div class="schema-field">institution_id <span class="type">string (FK)</span></div>
+                    <div class="schema-field">classroom_name <span class="type">string</span></div>
+                    <div class="schema-field">grade, section <span class="type">string</span></div>
+                    <div class="schema-field">total_students <span class="type">number</span></div>
+                    <div class="schema-field">class_teacher <span class="type">string</span></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="flow-row" style="margin-top:16px;">
+            <div class="card purple wide">
+                <div class="card-icon">🧑‍🎓</div>
+                <div class="card-title">students (35+ fields)</div>
+                <div class="schema-block">
+                    <h4>Basic</h4>
+                    <div class="schema-field">student_id, classroom_id, name, age, grade, school_location</div>
+                    <h4 style="margin-top:8px;">Attendance</h4>
+                    <div class="schema-field">total_days, days_present, days_absent, longest_absence, attendance_percent
+                    </div>
+                    <h4 style="margin-top:8px;">Academic</h4>
+                    <div class="schema-field">current_marks, previous_marks, failed_subjects, failed_subjects_previous
+                    </div>
+                    <h4 style="margin-top:8px;">Family & Economic</h4>
+                    <div class="schema-field">family_income, parent_education, parent_attitude, has_study_device,
+                        student_works, household_work_hours, family_migrates, early_marriage_risk</div>
+                    <h4 style="margin-top:8px;">Health & Safety</h4>
+                    <div class="schema-field">nutrition_status, health_absences, menstrual_hygiene, long_term_illness,
+                        distance_to_school, travel_mode, route_safety_concerns, girls_toilets_available</div>
+                </div>
+            </div>
+
+            <div class="card purple">
+                <div class="card-icon">📝</div>
+                <div class="card-title">interventions</div>
+                <div class="schema-block">
+                    <div class="schema-field">student_name <span class="type">string</span></div>
+                    <div class="schema-field">risk <span class="type">string</span></div>
+                    <div class="schema-field">district <span class="type">string</span></div>
+                    <div class="schema-field">date <span class="type">string (DD-MM-YYYY)</span></div>
+                    <div class="schema-field">+ any custom fields <span class="type">dynamic</span></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- ====== SECTION 8: STUDENT 5 STEP FORM ====== -->
+        <div class="section-title">8. Student Profile – 5-Step Collection Form</div>
+
+        <div class="flow-row">
+            <div class="card blue">
+                <div class="card-icon">1️⃣</div>
+                <div class="card-title">Step 1: Basic</div>
+                <ul class="card-list">
+                    <li>Student Name *</li>
+                    <li>Age * (5–20)</li>
+                    <li>Grade/Class *</li>
+                    <li>School Location</li>
+                </ul>
+            </div>
+            <div class="card blue">
+                <div class="card-icon">2️⃣</div>
+                <div class="card-title">Step 2: Attendance</div>
+                <ul class="card-list">
+                    <li>Total School Days</li>
+                    <li>Days Present</li>
+                    <li>Days Absent</li>
+                    <li>Longest Continuous Absence</li>
+                </ul>
+            </div>
+            <div class="card blue">
+                <div class="card-icon">3️⃣</div>
+                <div class="card-title">Step 3: Academic</div>
+                <ul class="card-list">
+                    <li>Current Term Marks (%)</li>
+                    <li>Previous Term Marks (%)</li>
+                    <li>Failed Subjects (Current)</li>
+                    <li>Failed Subjects (Previous)</li>
+                </ul>
+            </div>
+            <div class="card blue">
+                <div class="card-icon">4️⃣</div>
+                <div class="card-title">Step 4: Family</div>
+                <ul class="card-list">
+                    <li>Family Income (₹)</li>
+                    <li>Parent Education Level</li>
+                    <li>Parent Attitude</li>
+                    <li>Study Device, Works</li>
+                    <li>Household Hours, Migrates</li>
+                    <li>Early Marriage Risk</li>
+                </ul>
+            </div>
+            <div class="card blue">
+                <div class="card-icon">5️⃣</div>
+                <div class="card-title">Step 5: Health</div>
+                <ul class="card-list">
+                    <li>Nutrition Status</li>
+                    <li>Health-Related Absences</li>
+                    <li>Menstrual Hygiene Access</li>
+                    <li>Long-term Illness</li>
+                    <li>Distance, Travel Mode</li>
+                    <li>Route Safety, Toilets</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- ====== SECTION 9: TECH STACK ====== -->
+        <div class="section-title">9. Technology Stack</div>
+
+        <div class="flow-row">
+            <div class="card cyan">
+                <div class="card-icon">🎨</div>
+                <div class="card-title">Frontend</div>
+                <ul class="card-list">
+                    <li>Pure HTML5 + Vanilla CSS + JavaScript</li>
+                    <li>Google Fonts (Outfit, Inter)</li>
+                    <li>Python HTTP server (port 3000)</li>
+                    <li>i18n: English / Tamil</li>
+                    <li>No framework (lightweight)</li>
+                </ul>
+            </div>
+            <div class="card cyan">
+                <div class="card-icon">🐍</div>
+                <div class="card-title">Backend</div>
+                <ul class="card-list">
+                    <li>Python 3.10 + FastAPI</li>
+                    <li>Uvicorn ASGI server (port 8005)</li>
+                    <li>PyMongo (MongoDB driver)</li>
+                    <li>bcrypt (password hashing)</li>
+                    <li>PyJWT (token auth)</li>
+                    <li>python-dotenv (env config)</li>
+                </ul>
+            </div>
+            <div class="card cyan">
+                <div class="card-icon">🗄️</div>
+                <div class="card-title">Database</div>
+                <ul class="card-list">
+                    <li>MongoDB Atlas (cloud)</li>
+                    <li>TLS encryption (certifi)</li>
+                    <li>Mock fallback if DB offline</li>
+                    <li>5 collections</li>
+                </ul>
+            </div>
+            <div class="card cyan">
+                <div class="card-icon">🧠</div>
+                <div class="card-title">AI / ML</div>
+                <ul class="card-list">
+                    <li>Qwen 2.5 (1.5B) via Ollama</li>
+                    <li>Random Forest (scikit-learn) — inactive</li>
+                    <li>Faker (synthetic data gen)</li>
+                    <li>Rules-based fallback engine</li>
+                </ul>
+            </div>
+        </div>
+
+    </div>
+
+</body>
+
+</html>

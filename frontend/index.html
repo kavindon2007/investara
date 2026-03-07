@@ -11,6 +11,91 @@
         rel="stylesheet">
     <link rel="stylesheet" href="style.css">
     <script src="lang.js"></script>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --bg-main: #0f172a;
+            --bg-surface: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            background-color: var(--bg-main) !important;
+            color: var(--text-main) !important;
+            margin: 0;
+            font-family: 'Outfit', 'Inter', sans-serif;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 24px;
+        }
+
+        .stat-card {
+            background: var(--bg-surface) !important;
+            padding: 24px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            flex: 1;
+            min-width: 240px;
+        }
+
+        .navbar {
+            background: rgba(15, 23, 42, 0.8) !important;
+            backdrop-filter: blur(12px);
+            padding: 16px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .tab-bar {
+            display: flex !important;
+            flex-direction: row !important;
+            background: var(--bg-surface);
+            border-bottom: 1px solid var(--border);
+            height: 60px;
+            padding: 0 40px;
+        }
+
+        .tab {
+            padding: 0 32px;
+            height: 100%;
+            display: flex !important;
+            align-items: center;
+            cursor: pointer;
+            color: var(--text-muted);
+        }
+
+        .tab.active {
+            color: var(--primary);
+            border-bottom: 2px solid var(--primary);
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: #0f172a !important;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .overlay.active {
+            opacity: 1 !important;
+            visibility: visible !important;
+        }
+    </style>
 </head>
 
 <body onload="checkAuth()">
@@ -90,6 +175,8 @@
         <div class="tab-bar">
             <div id="tabInfo" class="tab active" onclick="switchTab('info')">Info</div>
             <div id="tabClassroom" class="tab" onclick="switchTab('classroom')">Classroom</div>
+            <div id="tabInfrastructure" class="tab" onclick="switchTab('infrastructure')">Infrastructure</div>
+            <div id="tabContext" class="tab" onclick="switchTab('context')">Context</div>
         </div>
 
         <!-- Info Tab Content -->
@@ -103,6 +190,20 @@
         <div id="contentClassroom" class="tab-content">
             <div id="classroomGrid" class="classroom-grid">
                 <!-- Dynamic cards injected here -->
+            </div>
+        </div>
+
+        <!-- Infrastructure Tab Content -->
+        <div id="contentInfrastructure" class="tab-content">
+            <div id="infrastructureBody" class="info-container" style="max-width: 800px; margin: 0 auto;">
+                <!-- Infrastructure details injected here -->
+            </div>
+        </div>
+
+        <!-- Context Tab Content -->
+        <div id="contentContext" class="tab-content">
+            <div id="contextBody" class="info-container" style="max-width: 800px; margin: 0 auto;">
+                <!-- Context details injected here -->
             </div>
         </div>
     </div>
@@ -445,10 +546,18 @@
                 document.getElementById('tabInfo').classList.add('active');
                 document.getElementById('contentInfo').classList.add('active');
                 renderInfoTab(currentOpenedInstId);
-            } else {
+            } else if (tab === 'classroom') {
                 document.getElementById('tabClassroom').classList.add('active');
                 document.getElementById('contentClassroom').classList.add('active');
                 renderClassroomTab(currentOpenedInstId);
+            } else if (tab === 'infrastructure') {
+                document.getElementById('tabInfrastructure').classList.add('active');
+                document.getElementById('contentInfrastructure').classList.add('active');
+                renderInfrastructureTab(currentOpenedInstId);
+            } else if (tab === 'context') {
+                document.getElementById('tabContext').classList.add('active');
+                document.getElementById('contentContext').classList.add('active');
+                renderContextTab(currentOpenedInstId);
             }
         }
 
@@ -547,6 +656,409 @@
                 loadInstitutions(); // Refresh grid too
             });
         }
+
+        // --- Infrastructure & Context Tab Logic ---
+
+        // Helper: render a boolean value display
+        function boolDisplay(val) {
+            if (val === true) return '✅ Yes';
+            if (val === false) return '❌ No';
+            return '<span style="color:#999;">Not Set</span>';
+        }
+
+        // Helper: render an array value display
+        function arrayDisplay(val) {
+            if (Array.isArray(val) && val.length > 0) return val.join(', ');
+            return '<span style="color:#999;">Not Set</span>';
+        }
+
+        // Helper: render a plain value display
+        function plainDisplay(val) {
+            if (val !== undefined && val !== null && val !== '') return val;
+            return '<span style="color:#999;">Not Set</span>';
+        }
+
+        // ========== INFRASTRUCTURE TAB ==========
+
+        const infraFields = [
+            { label: "Has Functional Girls' Toilet", key: "has_girls_toilet", type: "bool", required: true, critical: true },
+            { label: "Number of Girls' Toilets", key: "number_girls_toilets", type: "number", min: 0, max: 20 },
+            { label: "Has Drinking Water", key: "has_drinking_water", type: "bool", required: true },
+            { label: "Has Electricity", key: "has_electricity", type: "bool" },
+            { label: "Has Boundary Wall", key: "has_boundary_wall", type: "bool" },
+            { label: "Distance to Nearest Bus Stop (km)", key: "distance_bus_stop_km", type: "decimal", min: 0, max: 50, step: 0.1 },
+            { label: "Street Lighting Near School", key: "street_lighting", type: "bool" },
+            { label: "Has Computer Lab", key: "has_computer_lab", type: "bool" },
+            { label: "Has Internet", key: "has_internet", type: "bool" },
+            { label: "Has Library", key: "has_library", type: "bool" },
+            { label: "Provides Mid-Day Meal", key: "provides_midday_meal", type: "bool", required: true, critical: true },
+            { label: "Has School Nurse/Health Worker", key: "has_school_nurse", type: "bool" },
+            { label: "Provides Menstrual Hygiene Kits", key: "provides_menstrual_kits", type: "bool", critical: true },
+            { label: "Has Playground/Sports Area", key: "has_playground", type: "bool" },
+            { label: "Classroom Condition Overall", key: "classroom_condition", type: "dropdown", options: ["Excellent", "Good", "Average", "Poor"] },
+            { label: "Safety Incidents Last Year", key: "safety_incidents_last_year", type: "number", min: 0, max: 50 }
+        ];
+
+        function renderInfrastructureTab(instId) {
+            const inst = currentInstitutions.find(i => i.institution_id === instId);
+            const container = document.getElementById('infrastructureBody');
+            if (!inst || !container) return;
+
+            const infra = inst.infrastructure || {};
+
+            let html = '<h3 style="margin:0 0 24px 0; font-size:20px; color:var(--text-main); border-bottom:2px solid #4A90E2; padding-bottom:12px;">🏗️ Infrastructure Details</h3>';
+
+            infraFields.forEach(f => {
+                const val = infra[f.key];
+                let displayVal = '';
+                if (f.type === 'bool') displayVal = boolDisplay(val);
+                else if (f.type === 'dropdown') displayVal = plainDisplay(val);
+                else displayVal = plainDisplay(val);
+
+                const criticalBadge = f.critical ? '<span style="background:#e74c3c; color:white; font-size:10px; padding:2px 6px; border-radius:3px; margin-left:8px; font-weight:600;">CRITICAL</span>' : '';
+                const requiredBadge = f.required ? '<span style="color:#e74c3c; font-weight:bold;"> *</span>' : '';
+
+                html += `
+                <div class="field-container" style="margin-bottom:15px; border:1px solid #eeeeee; border-radius:8px; padding:16px;">
+                    <div class="field-info" style="flex:1;">
+                        <div class="field-label" style="font-size:14px; font-weight:bold; color:#333333; margin-bottom:8px;">
+                            ${f.label}${requiredBadge}${criticalBadge}
+                        </div>
+                        <div class="field-value" id="val_infra_${f.key}" style="font-size:16px; color:#555555;">${displayVal}</div>
+                    </div>
+                    <div id="btn_group_infra_${f.key}">
+                        <button class="btn-edit-field" onclick="startEditInfraField('${instId}', '${f.key}')">Edit</button>
+                    </div>
+                </div>`;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function startEditInfraField(instId, key) {
+            if (activeEditField) return;
+            activeEditField = 'infra_' + key;
+
+            document.querySelectorAll('.btn-edit-field').forEach(b => b.disabled = true);
+            const btnGroup = document.getElementById(`btn_group_infra_${key}`);
+            const valDiv = document.getElementById(`val_infra_${key}`);
+            const inst = currentInstitutions.find(i => i.institution_id === instId);
+            const infra = inst.infrastructure || {};
+            const fieldDef = infraFields.find(f => f.key === key);
+            const currentVal = infra[key];
+
+            btnGroup.innerHTML = `
+                <button class="btn-edit-field save" style="background:#5cb85c;" onclick="saveInfraField('${instId}', '${key}')">Save</button>
+                <button class="btn-edit-field cancel" style="background:#6c757d; margin-left:5px;" onclick="cancelInfraEdit('${instId}')">Cancel</button>
+            `;
+
+            if (fieldDef.type === 'bool') {
+                valDiv.innerHTML = `
+                    <label style="cursor:pointer; margin-right:20px;"><input type="radio" name="edit_infra_${key}" value="true" ${currentVal === true ? 'checked' : ''} style="margin-right:6px; accent-color:#4A90E2; width:18px; height:18px;">Yes</label>
+                    <label style="cursor:pointer;"><input type="radio" name="edit_infra_${key}" value="false" ${currentVal === false ? 'checked' : ''} style="margin-right:6px; accent-color:#4A90E2; width:18px; height:18px;">No</label>
+                `;
+            } else if (fieldDef.type === 'dropdown') {
+                valDiv.innerHTML = `<select id="edit_infra_${key}" class="inline-input" style="width:100%; height:40px; border:1px solid #ccc; border-radius:6px; font-size:14px; padding:0 10px;">
+                    <option value="">-- Select --</option>
+                    ${fieldDef.options.map(o => `<option value="${o}" ${currentVal === o ? 'selected' : ''}>${o}</option>`).join('')}
+                </select>`;
+            } else if (fieldDef.type === 'number') {
+                valDiv.innerHTML = `<input type="number" id="edit_infra_${key}" class="inline-input" value="${currentVal !== undefined && currentVal !== null ? currentVal : ''}" min="${fieldDef.min || 0}" max="${fieldDef.max || 9999}" style="width:100%; height:40px; border:1px solid #ccc; border-radius:6px; font-size:14px; padding:0 10px;">`;
+            } else if (fieldDef.type === 'decimal') {
+                valDiv.innerHTML = `<input type="number" id="edit_infra_${key}" class="inline-input" value="${currentVal !== undefined && currentVal !== null ? currentVal : ''}" min="${fieldDef.min || 0}" max="${fieldDef.max || 9999}" step="${fieldDef.step || 0.1}" style="width:100%; height:40px; border:1px solid #ccc; border-radius:6px; font-size:14px; padding:0 10px;">`;
+            }
+        }
+
+        function cancelInfraEdit(instId) {
+            activeEditField = null;
+            renderInfrastructureTab(instId);
+        }
+
+        function saveInfraField(instId, key) {
+            const fieldDef = infraFields.find(f => f.key === key);
+            const inst = currentInstitutions.find(i => i.institution_id === instId);
+            const infra = inst.infrastructure || {};
+            let newVal;
+
+            if (fieldDef.type === 'bool') {
+                const checked = document.querySelector(`input[name="edit_infra_${key}"]:checked`);
+                if (!checked) {
+                    if (fieldDef.required) { alert(`${fieldDef.label} is required.`); return; }
+                    newVal = null;
+                } else {
+                    newVal = checked.value === 'true';
+                }
+            } else if (fieldDef.type === 'dropdown') {
+                newVal = document.getElementById(`edit_infra_${key}`).value;
+                if (!newVal && fieldDef.required) { alert(`${fieldDef.label} is required.`); return; }
+            } else if (fieldDef.type === 'number' || fieldDef.type === 'decimal') {
+                const raw = document.getElementById(`edit_infra_${key}`).value;
+                if (raw === '' || raw === null) {
+                    newVal = null;
+                } else {
+                    newVal = fieldDef.type === 'decimal' ? parseFloat(raw) : parseInt(raw);
+                    if (isNaN(newVal)) { alert('Please enter a valid number.'); return; }
+                    if (fieldDef.min !== undefined && newVal < fieldDef.min) { alert(`Minimum value is ${fieldDef.min}.`); return; }
+                    if (fieldDef.max !== undefined && newVal > fieldDef.max) { alert(`Maximum value is ${fieldDef.max}.`); return; }
+                }
+            }
+
+            // Special validation: number_girls_toilets requires has_girls_toilet to be true
+            if (key === 'number_girls_toilets' && newVal !== null && newVal > 0 && infra.has_girls_toilet !== true) {
+                alert("Please set 'Has Functional Girls' Toilet' to Yes first."); return;
+            }
+
+            // Build the full infra object with the updated field
+            const updatedInfra = { ...infra };
+            updatedInfra[key] = newVal;
+
+            fetch(`${API_BASE}/api/institutions/${instId}/infrastructure`, {
+                method: "PATCH",
+                headers: getAuthHeader(),
+                body: JSON.stringify(updatedInfra)
+            }).then(res => res.json()).then(d => {
+                if (d.success) {
+                    if (!inst.infrastructure) inst.infrastructure = {};
+                    inst.infrastructure[key] = newVal;
+                    activeEditField = null;
+                    renderInfrastructureTab(instId);
+                } else {
+                    alert('Save failed: ' + (d.detail || 'Unknown error'));
+                }
+            }).catch(e => { alert('Network error: ' + e.message); });
+        }
+
+
+        // ========== CONTEXT TAB ==========
+
+        const contextFields = [
+            // School Classification
+            { section: "School Classification", label: "School Type", key: "school_type", type: "dropdown", options: ["Government", "Government-Aided", "Private", "Municipal"], required: true },
+            { label: "Urban/Rural", key: "urban_rural", type: "dropdown", options: ["Urban", "Rural", "Semi-Urban"], required: true },
+            { label: "Medium of Instruction", key: "medium_of_instruction", type: "multiselect", options: ["English", "Hindi", "Tamil", "Telugu", "Malayalam", "Kannada", "Other"] },
+            { label: "School Establishment Year", key: "establishment_year", type: "number", min: 1900, max: 2025 },
+            { label: "Grades Offered", key: "grades_offered", type: "multiselect", options: ["Primary (1-5)", "Upper Primary (6-8)", "Secondary (9-10)", "Higher Secondary (11-12)"] },
+            // Staffing
+            { section: "Staffing", label: "Total Teachers", key: "total_teachers", type: "number", min: 1, max: 500, required: true },
+            { label: "Female Teachers", key: "female_teachers", type: "number", min: 0, max: 500, required: true },
+            { label: "Teacher-Student Ratio", key: "teacher_student_ratio", type: "auto" },
+            { label: "Has School Counselor", key: "has_counselor", type: "bool" },
+            // Regional Context
+            { section: "Regional Context", label: "Tribal Area", key: "tribal_area", type: "bool" },
+            { label: "Seasonal Migration Common", key: "seasonal_migration", type: "bool" },
+            { label: "Child Marriage Prevalence", key: "child_marriage_prevalence", type: "dropdown", options: ["Very High", "High", "Moderate", "Low", "Very Low", "Unknown"], critical: true },
+            { label: "Average Distance Students Travel (km)", key: "avg_student_distance_km", type: "decimal", min: 0, max: 50, step: 0.1 },
+            // Enrollment & Support
+            { section: "Enrollment & Support", label: "Total Students Enrolled", key: "total_students", type: "number", min: 1, max: 10000, required: true },
+            { label: "Total Female Students", key: "total_female_students", type: "number", min: 0, max: 10000, required: true },
+            { label: "Dropout Rate Last Year (%)", key: "dropout_rate_last_year", type: "decimal", min: 0, max: 100, step: 0.1 },
+            { label: "Free Textbooks Provided", key: "free_textbooks", type: "bool" },
+            { label: "Free Uniform Provided", key: "free_uniform", type: "bool" }
+        ];
+
+        function computeTeacherStudentRatio(ctx) {
+            const teachers = ctx.total_teachers;
+            const students = ctx.total_students;
+            if (teachers && students && teachers > 0) {
+                return '1:' + Math.round(students / teachers);
+            }
+            return '<span style="color:#999;">N/A</span>';
+        }
+
+        function computeMaleStudents(ctx) {
+            const total = ctx.total_students;
+            const female = ctx.total_female_students;
+            if (total !== undefined && total !== null && female !== undefined && female !== null) {
+                return total - female;
+            }
+            return null;
+        }
+
+        function renderContextTab(instId) {
+            const inst = currentInstitutions.find(i => i.institution_id === instId);
+            const container = document.getElementById('contextBody');
+            if (!inst || !container) return;
+
+            const ctx = inst.context || {};
+            let html = '<h3 style="margin:0 0 24px 0; font-size:20px; color:var(--text-main); border-bottom:2px solid #4A90E2; padding-bottom:12px;">📋 Institutional Context</h3>';
+
+            let currentSection = '';
+
+            contextFields.forEach(f => {
+                // Section header
+                if (f.section && f.section !== currentSection) {
+                    currentSection = f.section;
+                    html += `<div style="margin-top:24px; margin-bottom:12px; padding:8px 0; border-bottom:1px solid #ddd;">
+                        <h4 style="margin:0; font-size:16px; color:#4A90E2; font-weight:600;">${currentSection}</h4>
+                    </div>`;
+                }
+
+                const val = ctx[f.key];
+                let displayVal = '';
+
+                if (f.type === 'bool') displayVal = boolDisplay(val);
+                else if (f.type === 'multiselect') displayVal = arrayDisplay(val);
+                else if (f.type === 'auto') {
+                    if (f.key === 'teacher_student_ratio') {
+                        displayVal = computeTeacherStudentRatio(ctx);
+                    }
+                } else displayVal = plainDisplay(val);
+
+                const criticalBadge = f.critical ? '<span style="background:#e74c3c; color:white; font-size:10px; padding:2px 6px; border-radius:3px; margin-left:8px; font-weight:600;">CRITICAL</span>' : '';
+                const requiredBadge = f.required ? '<span style="color:#e74c3c; font-weight:bold;"> *</span>' : '';
+                const isAuto = f.type === 'auto';
+
+                html += `
+                <div class="field-container" style="margin-bottom:15px; border:1px solid #eeeeee; border-radius:8px; padding:16px;">
+                    <div class="field-info" style="flex:1;">
+                        <div class="field-label" style="font-size:14px; font-weight:bold; color:#333333; margin-bottom:8px;">
+                            ${f.label}${requiredBadge}${criticalBadge}
+                            ${isAuto ? '<span style="background:#17a2b8; color:white; font-size:10px; padding:2px 6px; border-radius:3px; margin-left:8px;">AUTO</span>' : ''}
+                        </div>
+                        <div class="field-value" id="val_ctx_${f.key}" style="font-size:16px; color:#555555;">${displayVal}</div>
+                    </div>
+                    ${!isAuto ? `<div id="btn_group_ctx_${f.key}">
+                        <button class="btn-edit-field" onclick="startEditCtxField('${instId}', '${f.key}')">Edit</button>
+                    </div>` : ''}
+                </div>`;
+
+                // Auto: show male students after total_female_students
+                if (f.key === 'total_female_students') {
+                    const maleCount = computeMaleStudents(ctx);
+                    html += `
+                    <div style="margin-bottom:15px; border:1px solid #e8f4fd; border-radius:8px; padding:14px 16px; background:#f8fcff;">
+                        <div style="font-size:14px; font-weight:bold; color:#333; margin-bottom:6px;">
+                            Total Male Students
+                            <span style="background:#17a2b8; color:white; font-size:10px; padding:2px 6px; border-radius:3px; margin-left:8px;">AUTO</span>
+                        </div>
+                        <div style="font-size:16px; color:#555;">${maleCount !== null ? maleCount : '<span style="color:#999;">N/A</span>'}</div>
+                    </div>`;
+                }
+            });
+
+            container.innerHTML = html;
+        }
+
+        function startEditCtxField(instId, key) {
+            if (activeEditField) return;
+            activeEditField = 'ctx_' + key;
+
+            document.querySelectorAll('.btn-edit-field').forEach(b => b.disabled = true);
+            const btnGroup = document.getElementById(`btn_group_ctx_${key}`);
+            const valDiv = document.getElementById(`val_ctx_${key}`);
+            const inst = currentInstitutions.find(i => i.institution_id === instId);
+            const ctx = inst.context || {};
+            const fieldDef = contextFields.find(f => f.key === key);
+            const currentVal = ctx[key];
+
+            btnGroup.innerHTML = `
+                <button class="btn-edit-field save" style="background:#5cb85c;" onclick="saveCtxField('${instId}', '${key}')">Save</button>
+                <button class="btn-edit-field cancel" style="background:#6c757d; margin-left:5px;" onclick="cancelCtxEdit('${instId}')">Cancel</button>
+            `;
+
+            if (fieldDef.type === 'bool') {
+                valDiv.innerHTML = `
+                    <label style="cursor:pointer; margin-right:20px;"><input type="radio" name="edit_ctx_${key}" value="true" ${currentVal === true ? 'checked' : ''} style="margin-right:6px; accent-color:#4A90E2; width:18px; height:18px;">Yes</label>
+                    <label style="cursor:pointer;"><input type="radio" name="edit_ctx_${key}" value="false" ${currentVal === false ? 'checked' : ''} style="margin-right:6px; accent-color:#4A90E2; width:18px; height:18px;">No</label>
+                `;
+            } else if (fieldDef.type === 'dropdown') {
+                valDiv.innerHTML = `<select id="edit_ctx_${key}" class="inline-input" style="width:100%; height:40px; border:1px solid #ccc; border-radius:6px; font-size:14px; padding:0 10px;">
+                    <option value="">-- Select --</option>
+                    ${fieldDef.options.map(o => `<option value="${o}" ${currentVal === o ? 'selected' : ''}>${o}</option>`).join('')}
+                </select>`;
+            } else if (fieldDef.type === 'number') {
+                valDiv.innerHTML = `<input type="number" id="edit_ctx_${key}" class="inline-input" value="${currentVal !== undefined && currentVal !== null ? currentVal : ''}" min="${fieldDef.min || 0}" max="${fieldDef.max || 99999}" style="width:100%; height:40px; border:1px solid #ccc; border-radius:6px; font-size:14px; padding:0 10px;">`;
+            } else if (fieldDef.type === 'decimal') {
+                valDiv.innerHTML = `<input type="number" id="edit_ctx_${key}" class="inline-input" value="${currentVal !== undefined && currentVal !== null ? currentVal : ''}" min="${fieldDef.min || 0}" max="${fieldDef.max || 99999}" step="${fieldDef.step || 0.1}" style="width:100%; height:40px; border:1px solid #ccc; border-radius:6px; font-size:14px; padding:0 10px;">`;
+            } else if (fieldDef.type === 'multiselect') {
+                const selected = Array.isArray(currentVal) ? currentVal : [];
+                valDiv.innerHTML = `<div id="edit_ctx_${key}" style="display:flex; flex-wrap:wrap; gap:8px;">
+                    ${fieldDef.options.map(o => `
+                        <label style="cursor:pointer; display:flex; align-items:center; background:${selected.includes(o) ? '#e3f2fd' : '#f5f5f5'}; padding:6px 12px; border-radius:6px; border:1px solid ${selected.includes(o) ? '#4A90E2' : '#ddd'};">
+                            <input type="checkbox" value="${o}" ${selected.includes(o) ? 'checked' : ''} style="margin-right:6px; accent-color:#4A90E2;">${o}
+                        </label>
+                    `).join('')}
+                </div>`;
+            }
+        }
+
+        function cancelCtxEdit(instId) {
+            activeEditField = null;
+            renderContextTab(instId);
+        }
+
+        function saveCtxField(instId, key) {
+            const fieldDef = contextFields.find(f => f.key === key);
+            const inst = currentInstitutions.find(i => i.institution_id === instId);
+            const ctx = inst.context || {};
+            let newVal;
+
+            if (fieldDef.type === 'bool') {
+                const checked = document.querySelector(`input[name="edit_ctx_${key}"]:checked`);
+                if (!checked) {
+                    if (fieldDef.required) { alert(`${fieldDef.label} is required.`); return; }
+                    newVal = null;
+                } else {
+                    newVal = checked.value === 'true';
+                }
+            } else if (fieldDef.type === 'dropdown') {
+                newVal = document.getElementById(`edit_ctx_${key}`).value;
+                if (!newVal && fieldDef.required) { alert(`${fieldDef.label} is required.`); return; }
+            } else if (fieldDef.type === 'number' || fieldDef.type === 'decimal') {
+                const raw = document.getElementById(`edit_ctx_${key}`).value;
+                if (raw === '' || raw === null) {
+                    if (fieldDef.required) { alert(`${fieldDef.label} is required.`); return; }
+                    newVal = null;
+                } else {
+                    newVal = fieldDef.type === 'decimal' ? parseFloat(raw) : parseInt(raw);
+                    if (isNaN(newVal)) { alert('Please enter a valid number.'); return; }
+                    if (fieldDef.min !== undefined && newVal < fieldDef.min) { alert(`Minimum value is ${fieldDef.min}.`); return; }
+                    if (fieldDef.max !== undefined && newVal > fieldDef.max) { alert(`Maximum value is ${fieldDef.max}.`); return; }
+                }
+            } else if (fieldDef.type === 'multiselect') {
+                const checkboxes = document.querySelectorAll(`#edit_ctx_${key} input[type="checkbox"]:checked`);
+                newVal = Array.from(checkboxes).map(cb => cb.value);
+            }
+
+            // Cross-field validation
+            if (key === 'female_teachers') {
+                const totalTeachers = ctx.total_teachers;
+                if (totalTeachers !== undefined && totalTeachers !== null && newVal > totalTeachers) {
+                    alert('Female Teachers cannot exceed Total Teachers.'); return;
+                }
+            }
+            if (key === 'total_female_students') {
+                const totalStudents = ctx.total_students;
+                if (totalStudents !== undefined && totalStudents !== null && newVal > totalStudents) {
+                    alert('Total Female Students cannot exceed Total Students Enrolled.'); return;
+                }
+            }
+
+            // Build the full context object with the updated field
+            const updatedCtx = { ...ctx };
+            updatedCtx[key] = newVal;
+
+            // Auto-calculate teacher_student_ratio
+            if (updatedCtx.total_teachers && updatedCtx.total_students && updatedCtx.total_teachers > 0) {
+                updatedCtx.teacher_student_ratio = '1:' + Math.round(updatedCtx.total_students / updatedCtx.total_teachers);
+            }
+
+            fetch(`${API_BASE}/api/institutions/${instId}/context`, {
+                method: "PATCH",
+                headers: getAuthHeader(),
+                body: JSON.stringify(updatedCtx)
+            }).then(res => res.json()).then(d => {
+                if (d.success) {
+                    if (!inst.context) inst.context = {};
+                    Object.assign(inst.context, updatedCtx);
+                    activeEditField = null;
+                    renderContextTab(instId);
+                } else {
+                    alert('Save failed: ' + (d.detail || 'Unknown error'));
+                }
+            }).catch(e => { alert('Network error: ' + e.message); });
+        }
+
 
         // --- Classroom Logic ---
 
